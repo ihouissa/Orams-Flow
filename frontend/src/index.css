@@ -1,12 +1,29 @@
 @import "tailwindcss";
 
+@theme {
+  --color-orams-navy: #1c295c;
+  --color-orams-navy-700: #243270;
+  --color-orams-red: #ee3342;
+  --color-orams-red-700: #d42030;
+  --color-orams-charcoal: #161616;
+  --color-orams-muted: #81828e;
+}
+
+@utility scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
   background-color: #f8fafc;
   color: #1e293b;
   min-height: 100vh;

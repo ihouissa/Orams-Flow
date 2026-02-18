@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router-dom'
-import { LogOut, Anchor, Truck } from 'lucide-react'
+import { LogOut, Anchor } from 'lucide-react'
 import { useLogout, useCurrentUser } from '../../hooks/useAuth'
 
 export default function RunnerLayout() {
@@ -8,20 +8,20 @@ export default function RunnerLayout() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      <header className="bg-orange-600 text-white px-4 py-3 flex items-center justify-between shadow">
+      <header className="bg-orams-navy h-14 px-4 flex items-center justify-between shadow flex-shrink-0">
         <div className="flex items-center gap-2">
-          <Anchor size={20} />
-          <span className="font-bold text-lg">Orams Flow</span>
-          <span className="text-orange-300 text-sm ml-2">Runner</span>
+          <Anchor size={20} className="text-white" />
+          <span className="font-semibold text-white ml-1">Orams Flow</span>
         </div>
-        <div className="flex items-center gap-4">
-          <Truck size={16} className="text-orange-300" />
-          <span className="text-orange-200 text-sm">{user?.display_name}</span>
-          <button onClick={logout} className="hover:text-orange-200 transition-colors">
+        <div className="flex items-center gap-3">
+          <span className="bg-orams-red text-white text-xs px-2 py-0.5 rounded-full font-medium">Runner</span>
+          <span className="text-white text-sm hidden sm:block">{user?.display_name}</span>
+          <button onClick={logout} className="text-white hover:text-white/70 transition-colors" title="Sign out">
             <LogOut size={18} />
           </button>
         </div>
       </header>
+
       <main className="flex-1 p-4 max-w-3xl mx-auto w-full">
         <Outlet />
       </main>

@@ -1,6 +1,7 @@
 import { useDashboardSummary, useDashboardActivity } from '../../hooks/useOrders'
 import StatusBadge from '../../components/StatusBadge'
-import { AlertTriangle, Package, Truck, CheckCircle2 } from 'lucide-react'
+import EmptyState from '../../components/EmptyState'
+import { AlertTriangle, Package, Truck, CheckCircle2, BarChart3 } from 'lucide-react'
 
 function StatCard({ label, value, icon: Icon, color }) {
   return (
@@ -24,10 +25,10 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <h2 className="text-lg font-semibold text-slate-800 mb-4">Dashboard</h2>
+      <h2 className="text-xl font-semibold tracking-tight text-slate-900 mb-4">Dashboard</h2>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-        <StatCard label="Pending" value={stats.PENDING ?? '—'} icon={Package} color="bg-yellow-500" />
+        <StatCard label="Pending" value={stats.PENDING ?? '—'} icon={Package} color="bg-amber-500" />
         <StatCard label="In Progress" value={(stats.PICKING ?? 0) + (stats.READY ?? 0)} icon={Package} color="bg-blue-500" />
         <StatCard label="Dispatched" value={stats.DISPATCHED ?? '—'} icon={Truck} color="bg-orange-500" />
         <StatCard label="Delivered Today" value={summary?.deliveries_today ?? '—'} icon={CheckCircle2} color="bg-green-600" />
@@ -43,9 +44,13 @@ export default function DashboardPage() {
       )}
 
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-        <h3 className="font-semibold text-slate-700 mb-3 text-sm">Recent Activity</h3>
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-3">Recent Activity</h3>
         {!activity || activity.length === 0 ? (
-          <p className="text-slate-400 text-sm text-center py-4">No recent activity</p>
+          <EmptyState
+            icon={BarChart3}
+            title="No recent activity"
+            description="Order updates will appear here."
+          />
         ) : (
           <div className="space-y-2">
             {activity.map((item) => (

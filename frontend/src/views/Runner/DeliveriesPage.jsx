@@ -2,6 +2,10 @@ import { useState } from 'react'
 import { useOrders, useUpdateOrderStatus } from '../../hooks/useOrders'
 import { useCurrentUser } from '../../hooks/useAuth'
 import StatusBadge from '../../components/StatusBadge'
+import Button from '../../components/Button'
+import Modal from '../../components/Modal'
+import EmptyState from '../../components/EmptyState'
+import { SkeletonCard } from '../../components/Skeleton'
 import { useToast } from '../../components/Toast'
 import { CheckCircle, Package } from 'lucide-react'
 
@@ -32,52 +36,62 @@ export default function DeliveriesPage() {
 
   return (
     <div>
-      <h2 className="text-lg font-semibold text-slate-800 mb-4">My Deliveries</h2>
+      <h2 className="text-xl font-semibold tracking-tight text-slate-900 mb-4">My Deliveries</h2>
 
-      {delivering && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-xl p-6 w-full max-w-sm">
-            <h3 className="font-bold text-slate-900 mb-1">Confirm Delivery</h3>
-            <p className="text-sm text-slate-500 mb-4">Order #{delivering.order.id} to {delivering.order.painter.display_name}</p>
+      <Modal
+        isOpen={!!delivering}
+        onClose={() => setDelivering(null)}
+        title="Confirm Delivery"
+      >
+        {delivering && (
+          <>
+            <p className="text-sm text-slate-500 mb-4">
+              Order #{delivering.order.id} for {delivering.order.painter.display_name}
+            </p>
             <textarea
               placeholder="Delivery note (optional, e.g. 'Left at bay 3')"
               value={delivering.note}
               onChange={(e) => setDelivering((d) => ({ ...d, note: e.target.value }))}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-orams-navy"
               rows={2}
             />
             <div className="flex gap-2">
-              <button onClick={() => setDelivering(null)} className="flex-1 border border-slate-300 text-slate-700 py-2 rounded-lg text-sm font-medium hover:bg-slate-50">
+              <Button variant="ghost" size="md" onClick={() => setDelivering(null)} className="flex-1 justify-center">
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="primary"
+                size="md"
                 onClick={confirmDelivery}
                 disabled={updateStatus.isPending}
-                className="flex-1 bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white py-2 rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition-colors"
+                className="flex-1 justify-center"
               >
                 <CheckCircle size={15} />
                 {updateStatus.isPending ? 'Confirming…' : 'Confirm'}
-              </button>
+              </Button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
 
       {isLoading ? (
-        <div className="text-center py-12 text-slate-500">Loading deliveries…</div>
-      ) : orders.length === 0 ? (
-        <div className="text-center py-16">
-          <Package size={48} className="text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-500">No deliveries assigned to you right now</p>
+        <div className="space-y-3">
+          {Array.from({ length: 3 }).map((_, i) => <SkeletonCard key={i} />)}
         </div>
+      ) : orders.length === 0 ? (
+        <EmptyState
+          icon={Package}
+          title="No deliveries assigned"
+          description="Orders dispatched to you will appear here."
+        />
       ) : (
         <div className="space-y-3">
           {orders.map((order) => (
-            <div key={order.id} className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <div key={order.id} className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm border-l-[3px] border-l-orange-400">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="font-medium text-slate-900">Order #{order.id}</span>
+                    <span className="font-semibold text-slate-900">Order #{order.id}</span>
                     <StatusBadge status={order.status} />
                   </div>
                   <p className="text-sm text-slate-600">For: {order.painter.display_name}</p>
@@ -86,13 +100,15 @@ export default function DeliveriesPage() {
                   )}
                   <p className="text-xs text-slate-400 mt-1">{order.line_count} item{order.line_count !== 1 ? 's' : ''}</p>
                 </div>
-                <button
+                <Button
+                  variant="primary"
+                  size="md"
                   onClick={() => setDelivering({ order, note: '' })}
-                  className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors flex-shrink-0"
+                  className="flex-shrink-0"
                 >
                   <CheckCircle size={14} />
                   Deliver
-                </button>
+                </Button>
               </div>
             </div>
           ))}

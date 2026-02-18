@@ -1,7 +1,29 @@
 import { useOrders, useDeleteOrder } from '../../hooks/useOrders'
 import StatusBadge from '../../components/StatusBadge'
 import { useToast } from '../../components/Toast'
-import { Trash2 } from 'lucide-react'
+import Button from '../../components/Button'
+import { SkeletonCard } from '../../components/Skeleton'
+import EmptyState from '../../components/EmptyState'
+import { ClipboardList } from 'lucide-react'
+
+const STATUS_BORDER = {
+  PENDING:    'border-l-amber-400',
+  PICKING:    'border-l-blue-400',
+  READY:      'border-l-violet-400',
+  DISPATCHED: 'border-l-orange-400',
+  DELIVERED:  'border-l-green-400',
+  CANCELLED:  'border-l-slate-300',
+}
+
+function timeAgo(dateStr) {
+  const diff = Date.now() - new Date(dateStr).getTime()
+  const mins = Math.floor(diff / 60000)
+  if (mins < 1) return 'just now'
+  if (mins < 60) return `${mins}m ago`
+  const hrs = Math.floor(mins / 60)
+  if (hrs < 24) return `${hrs}h ago`
+  return `${Math.floor(hrs / 24)}d ago`
+}
 
 export default function MyOrdersPage() {
   const { data, isLoading } = useOrders()
@@ -20,43 +42,56 @@ export default function MyOrdersPage() {
     }
   }
 
-  if (isLoading) return <div className="text-center py-12 text-slate-500">Loading orders…</div>
+  if (isLoading) {
+    return (
+      <div className="space-y-3">
+        {Array.from({ length: 3 }).map((_, i) => <SkeletonCard key={i} />)}
+      </div>
+    )
+  }
 
   if (orders.length === 0) {
     return (
-      <div className="text-center py-12">
-        <p className="text-slate-500">No orders yet. Browse the catalog to make a request.</p>
-      </div>
+      <EmptyState
+        icon={ClipboardList}
+        title="No orders yet"
+        description="Browse the catalog to make a material request."
+      />
     )
   }
 
   return (
     <div className="space-y-3">
-      <h2 className="text-lg font-semibold text-slate-800 mb-4">My Orders</h2>
       {orders.map((order) => (
-        <div key={order.id} className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div
+          key={order.id}
+          className={`bg-white rounded-xl border border-slate-200 border-l-[3px] ${STATUS_BORDER[order.status] || 'border-l-slate-300'} p-4 shadow-sm`}
+        >
           <div className="flex items-start justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="font-medium text-slate-900">Order #{order.id}</span>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 mb-1 flex-wrap">
+                <span className="font-semibold text-slate-900">Order #{order.id}</span>
                 <StatusBadge status={order.status} />
               </div>
               {order.painter_note && (
-                <p className="text-sm text-slate-600">{order.painter_note}</p>
+                <p className="text-sm text-slate-600 italic mb-1">"{order.painter_note}"</p>
               )}
-              <p className="text-xs text-slate-400 mt-1">
-                {new Date(order.submitted_at).toLocaleString()} · {order.line_count} item{order.line_count !== 1 ? 's' : ''}
-                {order.runner && ` · Runner: ${order.runner.display_name}`}
+              <p className="text-xs text-slate-400">
+                {order.line_count} item{order.line_count !== 1 ? 's' : ''}
+                {order.runner ? ` · Runner: ${order.runner.display_name}` : ''}
+                {' · '}
+                {timeAgo(order.submitted_at)}
               </p>
             </div>
             {order.status === 'PENDING' && (
-              <button
+              <Button
+                variant="danger"
+                size="sm"
                 onClick={() => handleCancel(order.id)}
-                className="text-red-400 hover:text-red-600 transition-colors flex-shrink-0"
-                title="Cancel order"
+                className="flex-shrink-0"
               >
-                <Trash2 size={16} />
-              </button>
+                Cancel
+              </Button>
             )}
           </div>
         </div>

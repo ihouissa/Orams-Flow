@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Environment / secrets
+.env
+backend/.env
+
+# SQLite database
+backend/orams_flow.db
+backend/*.db
+*.db-shm
+*.db-wal
+
+# Frontend build output
+frontend/dist/
+
+# Node
+node_modules/
+frontend/node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp

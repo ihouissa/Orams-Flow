@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(wc:*)",
+      "Bash(powershell -Command \"Get-ChildItem ''C:\\\\Users\\\\Ibrahim\\\\Documents\\\\Claude Projects\\\\Finish-LineV2'' -Force | Select-Object Name, PSIsContainer\")",
+      "Bash(powershell -Command \"Get-ChildItem ''C:\\\\Users\\\\Ibrahim\\\\Documents\\\\Claude Projects\\\\Finish-LineV2\\\\backend'' -Force -Recurse | Select-Object FullName\")",
+      "Bash(powershell -Command:*)",
+      "Bash(dir:*)",
+      "Bash(pip:*)",
+      "Bash(python -m pip show:*)",
+      "Bash(python -m pip:*)",
+      "Bash(python:*)",
+      "Bash(node --version:*)",
+      "Bash(npm:*)",
+      "Bash(node -e:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}
